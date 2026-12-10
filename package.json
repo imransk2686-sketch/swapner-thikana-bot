@@ -1,0 +1,12 @@
+{
+  "name": "swapner-thikana-bot",
+  "version": "1.0.0",
+  "description": "Swapner Thikana Bot - Amra Sobai Ek Sathe",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.0"
+  }
+}

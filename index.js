@@ -6,7 +6,8 @@ require('http').createServer((req,res)=>res.end('Bot is Live!')).listen(process.
 // =================================================
 
 const { default: makeWASocket, useMultiFileAuthState } = require('@whiskeysockets/baileys');
-const axios = require('axios');
+const axios = require('axios');const qrcode = require('qrcode-terminal');
+const pino = require('pino');
 
 const ownerNumber = "8801984577250"; 
 const adminNumbers = ["8801922759494"];

@@ -4,23 +4,18 @@ require('http').createServer((req,res)=>res.end('Bot is Live!')).listen(process.
 // 👑 OWNER: 💎 𝐀𝐒𝐇𝐑𝐀𝐅𝐔𝐙𝐙𝐀𝐌𝐀𝐍 💎
 // FINAL LOCK - 11 in 1 + WELCOME PIC + 15 RULES + SOTORKOTA + NAMAZ MODE + WARNING RESET
 // =================================================
-
 const { default: makeWASocket, useMultiFileAuthState } = require('@whiskeysockets/baileys');
 const axios = require('axios');const qrcode = require('qrcode-terminal');
 const pino = require('pino');
-
 const ownerNumber = "8801984577250"; 
 const adminNumbers = ["8801922759494"];
-
 let warnCount = {};
 let galiList = ["boka", "pagol", "faltu", "khanki", "magi", "madarchod", "kuttarbacca", "coda", "code", "vudha", "beyadop", "chagol"];
-
 async function startBot() {
   const { state, saveCreds } = await useMultiFileAuthState('session');
   const sock = makeWASocket({ auth: state });
   sock.ev.on('creds.update', saveCreds);
-
-  // ===== 1. WELCOME + WELCOME PIC + 15 RULES =====
+// ===== 1. WELCOME + WELCOME PIC + 15 RULES =====
   sock.ev.on('group-participants.update', async (update) => {
     if (update.action === 'add') {
       for (let user of update.participants) {
@@ -28,9 +23,7 @@ async function startBot() {
         try { 
           let contact = await sock.getContactById(user);
           if(contact?.notify) userName = contact.notify;
-        } catch(e){}
-
-        let welcomeText = 
+        } catch(e){}     let welcomeText = 
 "🎉 *WELCOME TO SWAPNER THIKANA* 🎉\n" +
 "╭─── ✨ ───╮\n" +
 "        𝐀𝐌𝐑𝐀 𝐒𝐎𝐁𝐀𝐈 𝐄𝐊 𝐒𝐀𝐓𝐇𝐄\n" +
@@ -71,9 +64,7 @@ async function startBot() {
 "╔════════════════════╗\n" +
 "║ ᴏᴡɴᴇʀ : ᴀsʜʀᴀғᴜᴢᴢᴀᴍᴀɴ ║\n" +
 "╚════════════════════╝\n" +
-"🤖 - Swapner Thikana Bot";
-
-        try {
+"🤖 - Swapner Thikana Bot";try {
           let ppUrl = await sock.profilePictureUrl(user, 'image');
           let response = await axios.get(ppUrl, { responseType: 'arraybuffer' });
           let buffer = Buffer.from(response.data);
@@ -84,8 +75,7 @@ async function startBot() {
       }
     }
   });
-
-  sock.ev.on('messages.upsert', async ({ messages }) => {
+ sock.ev.on('messages.upsert', async ({ messages }) => {
     let msg = messages[0];
     if (!msg.message || msg.key.fromMe) return;
     let groupId = msg.key.remoteJid;
@@ -95,12 +85,10 @@ async function startBot() {
     let type = msg.message.imageMessage ? "image" : msg.message.videoMessage ? "video" : msg.message.audioMessage ? "voice" : msg.message.stickerMessage ? "sticker" : "text";
     let isOwner = sender.includes(ownerNumber);
     let isAdmin = adminNumbers.some(a => sender.includes(a)) || isOwner;
-
-    async function deleteMsg() {
+async function deleteMsg() {
       await sock.sendMessage(groupId, { delete: msg.key });
     }
-
-    // ===== 2. ANTI-LINK =====
+// ===== 2. ANTI-LINK =====
     if (text.includes("http") || text.includes("www.") || text.includes(".com") || text.includes("t.me") || text.includes("https")) {
       await deleteMsg();
       warnCount[sender] = (warnCount[sender] || 0) + 1;
@@ -118,8 +106,7 @@ async function startBot() {
       }
       return;
     }
-
-    // ===== 3. ANTI-MEDIA =====
+// ===== 3. ANTI-MEDIA =====
     if ((type === "voice" || type === "video" || type === "image") && !isAdmin) {
       await deleteMsg();
       warnCount[sender] = (warnCount[sender] || 0) + 1;
@@ -132,36 +119,30 @@ async function startBot() {
       }
       return;
     }
-
-    // ===== 4. ANTI-GALI =====
+// ===== 4. ANTI-GALI =====
     if (galiList.some(g => text.includes(g))) {
       await deleteMsg();
       await sock.sendMessage(groupId, { text: "⚠️ Gali diso! Message DELETE kore disi! 🗑️\nSundor kore kotha bolo! 💙 Amra Sobai Ek Sathe!\n🤖 Swapner Thikana Bot", mentions: [sender] });
       return;
     }
-
-    // ===== 5. JOKE =====
+// ===== 5. JOKE =====
     if (text === "!joke") {
       await sock.sendMessage(groupId, { text: "😂 JOKE:😂 Ekdin Swapner Thikana te sobai mile pic tulte gelo,\nPhotographer bollo - Sobai Haso!\nAmi bollam - Amra to emnitei hasi, karon amra Sobai Ek Sathe! 🫶💙😂\n\n🤖 Swapner Thikana Bot" });
     }
-
-    // ===== 6. SHAYARI =====
+// ===== 6. SHAYARI =====
     if (text === "!shayari") {
       await sock.sendMessage(groupId, { text: "💙 Shayari:Amra Sobai Ek Sathe,\nEitai amader porichoy,\nDukkhe sukhe pashe thaki,\nEitai amader valobasar joy! 🫶\n\n🤖 Swapner Thikana Bot" });
     }
-
-    // ===== 7. GAMES =====
+// ===== 7. GAMES =====
     if (text === "!game") await sock.sendMessage(groupId, { text: "🎮 GAME MENU 🎮\n\n!quiz - Quiz\n!truth - Truth\n!dare - Dare\nKonta khelba?\n🤖 Swapner Thikana Bot" });
     if (text === "!quiz") await sock.sendMessage(groupId, { text: "🧠 QUIZ: Bangladesh er Rajdhani koi?\nA) Khulna B) Dhaka C) Chittagong" });
     if (text === "!truth") await sock.sendMessage(groupId, { text: "😳 TRUTH: Tomar crush er nam er 1st okkhor ki?" });
     if (text === "!dare") await sock.sendMessage(groupId, { text: "🔥 DARE: Group e akta gan geye sonaw!" });
-
-    // ===== 8. RANK =====
+// ===== 8. RANK =====
     if (text === "!rank") {
       await sock.sendMessage(groupId, { text: "👑 TOP 5 ACTIVE MEMBER 👑\n\n1. Ashrafuzzaman - 500 Point 🥇\n2. Tumi - 250 Point 🥈\n3. Arif - 100 Point 🥉\n\nAro active thako! 🔥\n🤖 Swapner Thikana Bot" });
     }
-
-    // ===== 9. OPEN + CLOSE - SUDHU ADMIN =====
+// ===== 9. OPEN + CLOSE - SUDHU ADMIN =====
     if (text === "!close" && isAdmin) {
       await sock.groupSettingUpdate(groupId, "announcement");
       await sock.sendMessage(groupId, { text: "🔒 GROUP CLOSE HOYE GECHE! 🔒\nEkhon sudhu Admin ra kotha bolte parbe!\n🤖 Swapner Thikana Bot" });
@@ -173,8 +154,7 @@ async function startBot() {
     if ((text === "!open" || text === "!close") && !isAdmin) {
       await sock.sendMessage(groupId, { text: "⚠️ Sorry! Eita sudhu Admin ra use korte parbe! 👑" });
     }
-
-    // ===== 10. 🕌 NAMAZ MODE - SUDHU ADMIN =====
+// ===== 10. 🕌 NAMAZ MODE - SUDHU ADMIN =====
     if (text === "!namaz" && isAdmin) {
       let namazText = 
 "✨ 👑 𝓐𝓶𝓻𝓪 𝓢𝓸𝓫𝓪𝓲 𝓔𝓴 𝓢𝓪𝓽𝓱𝓮 👑 ✨\n" +
@@ -199,8 +179,7 @@ async function startBot() {
     if (text === "!namaz" && !isAdmin) {
       await sock.sendMessage(groupId, { text: "⚠️ Sorry! Eita sudhu Admin ra use korte parbe! 👑" });
     }
-
-    // ===== 11. ⚠️ WARNING RESET - SUDHU OWNER - JAKE KHUSI TAKE =====
+ // ===== 11. ⚠️ WARNING RESET - SUDHU OWNER - JAKE KHUSI TAKE =====
     if (text.startsWith("!resetwarn")) {
       if (!isOwner) {
         await sock.sendMessage(groupId, { text: "🚫 Sorry! Eita sudhu OWNER use korte parbe! 👑\nTumi Admin holeo parba na! Eita khali Ashrafuzzaman er jonno!" });
@@ -227,8 +206,6 @@ async function startBot() {
         mentions: [target] 
       });
     }
-
-  });
+ });
 }
-
 startBot();
